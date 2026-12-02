@@ -53,19 +53,11 @@ class MaxAccessibilityService : AccessibilityService() {
             val currentEdit = currentRoot?.let { findEditable(it) }
             var sent = false
 
-            // Some MAX versions expose the send control as an IME action.
-            if (currentEdit != null) {
-                sent = currentEdit.performAction(AccessibilityNodeInfo.ACTION_IME_ENTER)
-            }
-
-            // Otherwise use the accessible button label or resource id.
-            if (!sent && currentRoot != null) {
+            if (currentRoot != null) {
                 val send = findSend(currentRoot)
                 if (send != null) sent = clickNodeOrParent(send)
             }
 
-            // Last fallback: the unlabeled send icon is commonly immediately
-            // to the right of the message field. Only click a nearby clickable node.
             if (!sent && currentRoot != null && currentEdit != null) {
                 val candidate = findRightSideButton(currentRoot, currentEdit)
                 if (candidate != null) sent = clickNodeOrParent(candidate)
